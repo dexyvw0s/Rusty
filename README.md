@@ -1,3 +1,20 @@
 # Rusty
-English
-Rusty: a companion app for Rust. Server maps with loot filters, electricity schemes, recycler, decay calculator, skin fitting room, themes and shareable presets. 5 languages. #rust #rust-game #rust-companion
+
+## Для друзей: просто запустить
+1. Скачайте `Rusty.exe` и откройте его двойным щелчком. Устанавливать ничего не нужно.
+2. Windows может написать «Система Windows защитила ваш компьютер», потому что файл без цифровой подписи.
+   Нажмите «Подробнее», затем «Выполнить в любом случае».
+3. Для привязки к серверу нужен Google Chrome (только на первом шаге, чтобы войти в Steam).
+   Пошаговая инструкция есть в приложении, раздел «Подключение».
+
+Настройки и данные хранятся на вашем компьютере. Если переместите Rusty.exe, они останутся.
+
+## Сборка своего Rusty.exe (для автора)
+1. Установите Node.js LTS (nodejs.org).
+2. Запустите build-exe.bat. Первый раз он скачивает зависимости и Electron (несколько минут).
+3. Готовый файл: dist\Rusty.exe. Его и раздавайте.
+
+Запуск без сборки: start.bat.
+
+## Безопасность
+Никому не показывайте playerToken, ключ Steam Web API и токен Telegram-бота.

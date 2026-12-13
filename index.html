@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rusty</title>
+<style>
+:root{--bg:#0e1413;--card:#16201e;--line:#263532;--text:#dcebe6;--dim:#7f9a93;--acc:#4fd1a5;--bad:#e5675c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;flex-wrap:wrap;min-height:100vh}
+nav{width:230px;border-right:1px solid var(--line);padding:16px;flex-shrink:0}
+nav b{display:block;font-size:22px;color:var(--acc);margin-bottom:12px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:8px 10px;border-radius:8px}
+nav button.on{background:var(--card);color:var(--acc)}
+nav button:disabled{color:var(--dim);opacity:.6}
+main{flex:1;min-width:300px;padding:24px;max-width:760px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+input,select,textarea,.go{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{width:100%;height:140px;font-family:Consolas,monospace;text-transform:uppercase}
+.go{background:var(--acc);color:#06110e;border:0;font-weight:600;cursor:pointer}
+label{display:inline-block;margin:0 10px 10px 0;color:var(--dim)}
+label>*{display:block}
+.g{font-family:Consolas,monospace;letter-spacing:3px}
+.row{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.done{color:var(--bad)}
+
+/* nano HUD */
+:root{--bg:#03090c;--card:#07151a;--line:#12434a;--text:#c9fbff;--dim:#5fa3ab;--acc:#2ff3ff;--bad:#ff3d7f}
+body{font-family:Consolas,"Cascadia Mono",monospace;background:var(--bg) linear-gradient(rgba(47,243,255,.05) 1px,transparent 1px) 0 0/100% 28px;background-image:linear-gradient(rgba(47,243,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(47,243,255,.05) 1px,transparent 1px);background-size:28px 28px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.25) 2px 3px)}
+body::before{content:"";position:fixed;left:0;right:0;top:-120px;height:120px;pointer-events:none;background:linear-gradient(transparent,rgba(47,243,255,.08),transparent);animation:scan 7s linear infinite}
+@keyframes scan{to{transform:translateY(calc(100vh + 240px))}}
+nav b{text-transform:uppercase;letter-spacing:6px;text-shadow:0 0 12px var(--acc)}
+nav button{font:inherit;text-transform:uppercase;font-size:12px;letter-spacing:1px;border-radius:0;border-left:2px solid transparent;cursor:pointer}
+nav button::before{content:"> ";opacity:.5}
+nav button:disabled{cursor:default}
+nav button:enabled:hover{color:var(--acc);text-shadow:2px 0 var(--bad),-2px 0 var(--acc)}
+nav button.on{border-left-color:var(--acc);box-shadow:inset 20px 0 24px -20px var(--acc)}
+.card{position:relative;border-radius:0;background:rgba(7,21,26,.9);box-shadow:inset 0 0 30px rgba(47,243,255,.06)}
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--acc)}
+.card::before{left:-1px;top:-1px;border-width:2px 0 0 2px}
+.card::after{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
+input,select,textarea,.go{border-radius:0}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 10px rgba(47,243,255,.4)}
+.go{text-transform:uppercase;letter-spacing:1px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.go:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.6)}
+.go:hover{filter:brightness(1.2);animation:jit .18s steps(2) 2}
+h2{position:relative;width:fit-content;text-transform:uppercase;letter-spacing:3px;font-size:20px}
+h2::before,h2::after{content:attr(data-text);position:absolute;inset:0;opacity:0;pointer-events:none}
+h2::before{color:var(--bad);clip-path:inset(0 0 55% 0)}
+h2::after{color:var(--acc);clip-path:inset(55% 0 0 0)}
+.lag h2::before{opacity:.9;transform:translateX(-5px)}
+.lag h2::after{opacity:.9;transform:translateX(5px)}
+.lag section.on{animation:jit .16s steps(3)}
+.lag nav b{text-shadow:3px 0 var(--bad),-3px 0 var(--acc)}
+@keyframes jit{25%{transform:translate(-4px,1px) skewX(1deg)}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,0) skewX(-1deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+
+.machine{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+#r_machine{width:170px;filter:drop-shadow(0 0 12px rgba(47,243,255,.35))}
+#r_machine.on{animation:shake .12s linear infinite}
+@keyframes shake{25%{transform:translate(-2px,1px) rotate(-.6deg)}75%{transform:translate(2px,-1px) rotate(.6deg)}}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0}
+.slot{position:relative;height:98px;padding:4px;background:var(--bg);border:1px solid var(--line);color:var(--text);font:inherit;cursor:pointer;animation:pop .3s backwards;transition:transform .12s,border-color .12s,box-shadow .12s}
+.slot:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 0 14px rgba(47,243,255,.4)}
+.slots:not(#r_found) .slot{animation:none}
+.slot img{display:block;margin:0 auto}
+.slot i{position:absolute;right:4px;top:2px;font-style:normal;font-weight:bold;color:var(--acc);text-shadow:0 0 4px #000}
+.slot small{display:block;font-size:10px;line-height:1.2;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.picked{border-color:var(--acc)}
+.slot.ghost{opacity:.45}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+.bar{height:6px;border:1px solid var(--line);margin:6px 0 10px}
+#r_bar{height:100%;width:0;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+
+.genes-pad{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.gene{width:52px;height:52px;border-radius:50%;border:0;font:bold 22px Consolas,monospace;cursor:pointer;background:var(--line);color:var(--text)}
+.gene.good{background:#4f8f2f}.gene.bad{background:#a3362f}.gene:hover{filter:brightness(1.3)}
+.plant{display:inline-flex;gap:3px;vertical-align:middle}
+.plant em,#draft>em{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal;font-weight:bold;color:#fff;border:1px solid var(--line)}
+.plant em.good{background:#4f8f2f}.plant em.bad{background:#a3362f}
+#draft{display:flex;margin-bottom:8px}
+.step{border-top:1px solid var(--line);padding:8px 0}.step>div{margin-top:6px}
+#n_screen{position:relative;width:320px;max-width:100%;aspect-ratio:16/9;border:2px solid var(--line);margin:8px 0;cursor:crosshair}
+#n_dot{position:absolute;width:70px;height:22px;background:var(--acc);pointer-events:none}
+.toast{position:fixed;z-index:9;width:300px;padding:12px;background:var(--card);border:1px solid var(--acc);box-shadow:0 0 18px rgba(47,243,255,.4);animation:pop .25s}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.tiles[hidden]{display:none}
+.tile{height:130px;background:var(--card);border:1px solid var(--line);color:var(--text);font:bold 20px Consolas,monospace;text-transform:uppercase;cursor:pointer}
+.tile:hover{border-color:var(--acc);box-shadow:0 0 18px rgba(47,243,255,.35)}
+.w_head,.w_menu{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#w_field{position:relative;height:55vh;overflow:hidden;border:1px solid var(--line);margin-bottom:10px;cursor:grab;touch-action:none;user-select:none;background-color:#9fb3b8;background-image:radial-gradient(#5d747a 1px,transparent 1px);background-size:24px 24px}
+#w_world{position:absolute;transform-origin:0 0}
+.node{position:absolute;width:140px;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.2;text-align:center;background:var(--card);border:2px solid var(--acc);color:var(--text)}
+.node select{font-size:11px;padding:0}
+.link{fill:none;stroke:#000;stroke-width:4}.link.pipe{stroke:#e0362c}.link.hose{stroke:#1769d1}.link.pair{stroke:#555;stroke-width:2;stroke-dasharray:6 5}
+.port{font:bold 10px Consolas,monospace;text-anchor:middle;fill:#000;paint-order:stroke;stroke:#fff;stroke-width:3px}
+i.wire,i.pipe{display:inline-block;width:28px;height:4px;vertical-align:middle;background:#000;outline:1px solid #666}
+i.pipe{background:#e0362c}i.hose{display:inline-block;width:28px;height:4px;vertical-align:middle;background:#1769d1}
+
+/* ---- боковое меню: узкая плашка, выезжает при наведении ---- */
+body{padding-left:64px}
+nav{position:fixed;left:0;top:0;bottom:0;width:64px;padding:16px 8px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;z-index:20;background:rgba(3,12,16,.94);backdrop-filter:blur(6px);transition:width .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s}
+nav::-webkit-scrollbar{display:none}
+nav:hover,nav:focus-within{width:240px;box-shadow:12px 0 40px rgba(0,0,0,.6),0 0 24px rgba(47,243,255,.18)}
+nav b,nav button{display:flex;align-items:center;gap:14px;white-space:nowrap}
+nav b{margin-left:6px}
+nav b .ic{color:var(--acc);text-shadow:0 0 12px var(--acc);animation:spin 12s linear infinite}
+nav button::before{content:none}
+nav button{padding:8px 11px;margin-bottom:3px;position:relative}
+nav .ic{display:inline-grid;place-items:center;width:24px;flex:none;font-style:normal;font-size:18px;filter:saturate(.8) drop-shadow(0 0 3px rgba(47,243,255,.35));transition:transform .2s}
+nav button:enabled:hover .ic{transform:scale(1.25) rotate(-6deg)}
+nav span{opacity:0;transform:translateX(-10px);transition:opacity .22s,transform .3s}
+nav:hover span,nav:focus-within span{opacity:1;transform:none}
+nav:hover button:nth-of-type(n) span{transition-delay:.05s}
+nav button.on::after{content:"";position:absolute;right:6px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---- общие анимации ---- */
+main{position:relative;z-index:2}
+section.on{animation:enter .4s cubic-bezier(.2,.8,.2,1)}
+section.on .card{animation:enter .45s cubic-bezier(.2,.8,.2,1) backwards}
+section.on .card:nth-child(2){animation-delay:.06s}section.on .card:nth-child(3){animation-delay:.12s}section.on .card:nth-child(4){animation-delay:.18s}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+.card{transition:border-color .25s,box-shadow .25s}
+.card:hover{border-color:rgba(47,243,255,.5);box-shadow:inset 0 0 30px rgba(47,243,255,.1),0 0 20px rgba(47,243,255,.12)}
+.go{transition:transform .12s,filter .15s,box-shadow .2s}
+.go:hover{box-shadow:0 0 16px rgba(47,243,255,.55)}.go:active{transform:scale(.95)}
+.row{transition:background .2s}.row:hover{background:rgba(47,243,255,.05)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+/* ---- гирлянда ---- */
+#garland{position:fixed;left:64px;right:0;top:0;height:38px;pointer-events:none;z-index:15;overflow:hidden}
+#garland svg{position:absolute;left:0;top:0;width:100%;height:100%}
+#garland .wire{fill:none;stroke:#1d3a40;stroke-width:2}
+.bulb{position:absolute;top:0;width:9px;height:13px;border-radius:50% 50% 55% 55%;animation:twinkle 3.2s ease-in-out infinite}
+.bulb::before{content:"";position:absolute;left:2px;top:-4px;width:5px;height:5px;background:#1d3a40}
+@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.3)}50%{opacity:.35;filter:brightness(.7);box-shadow:none}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.bulb,nav b .ic,nav button.on::after{animation:none!important}}
+
+.fslots{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+.fslot{min-height:170px;padding:8px;border:1px dashed var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12px;transition:border-color .25s,box-shadow .25s}
+.fslot.on{border:1px solid var(--acc);box-shadow:0 0 14px rgba(47,243,255,.25)}
+.fslot img{width:72px;height:72px;object-fit:contain;animation:pop .3s}.fslot small,.dim{color:var(--dim)}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.skin{padding:8px;border:1px solid var(--line);font-size:12px;text-align:center;animation:pop .3s backwards}
+.skin img{width:96px;height:96px;object-fit:contain}.skin a,.fslot a{color:var(--acc)}
+#f_tabs button{margin:0 6px 6px 0}#f_tabs .active{outline:2px solid var(--text)}
+.star{background:none;border:0;color:#ffd23d;font-size:18px;cursor:pointer}
+#f_raw{max-height:240px;overflow:auto;font-size:11px;white-space:pre-wrap}
+.steps{margin:6px 0 10px;padding-left:22px}.steps li{margin:4px 0}
+#p_log{max-height:200px;overflow:auto;font-size:11px;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);padding:8px}
+.tabs-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs-bar .active,.chips .active{outline:2px solid var(--text);filter:brightness(1.2)}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.calc-grp{border:1px solid var(--line);padding:10px;background:rgba(3,9,12,.55)}
+.calc-grp-title{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--acc);margin-bottom:8px}
+.calc-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.calc-item:first-of-type{border-top:0}
+.calc-item.on b{color:var(--acc)}
+.calc-item-info{display:flex;flex-direction:column;min-width:0}
+.calc-item-info small{font-size:10px}
+.stepper{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.stepper .go{padding:3px 9px;min-width:28px}
+.stepper .num{min-width:22px;text-align:center;font-weight:bold;font-size:16px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:8px 0}
+.stat{border:1px solid var(--line);padding:8px 10px;background:var(--bg)}
+.stat small{display:block;font-size:11px;color:var(--dim);text-transform:uppercase}
+.stat b{display:block;font-size:20px;color:var(--acc);line-height:1.25}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips .go{padding:5px 9px;font-size:12px}
+.chip-check{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:5px 10px;margin:0 6px 6px 0;cursor:pointer;color:var(--text)}
+.chip-check input{margin:0}
+.wipe-row{align-items:center}
+.wipe-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grid-badge{display:inline-block;padding:2px 6px;border:1px solid var(--acc);color:var(--acc);min-width:42px;text-align:center}
+.tag-badge{font-size:11px;padding:1px 6px;border:1px solid;text-transform:uppercase}
+.chk-label{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:var(--text)}
+.chk-label input{margin:0;flex:none}
+.chk-done span{text-decoration:line-through;color:var(--dim)}
+.danger{background:var(--bad);color:#fff}
+.compact-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.compact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+.cmp-btns{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.cmp-btns .go{padding:4px 7px;font-size:11px}
+body.compact{padding-left:0}
+body.compact nav,body.compact #garland{display:none}
+body.compact main{max-width:none;padding:12px}
+body.compact main>section:not(#compact_view){display:none!important}
+body.compact #compact_view{display:block}
+</style>
+</head>
+<body>
+<nav>
+<b><i class="ic">❄</i><span>Rusty</span></b>
+<button data-t="breed" class="on"><i class="ic">🌱</i><span>Скрещивание</span></button>
+<button data-t="decay"><i class="ic">⏳</i><span>Гниение</span></button>
+<button data-t="conn"><i class="ic">🔌</i><span>Подключение</span></button><button data-t="map"><i class="ic">🗺️</i><span>Карта</span></button><button data-t="tracker"><i class="ic">👁️</i><span>Трекер игроков</span></button><button data-t="power"><i class="ic">💡</i><span>Умная электрика</span></button><button data-t="alarms"><i class="ic">🚨</i><span>Тревоги и Telegram</span></button><button data-t="chat"><i class="ic">💬</i><span>Чат и бот</span></button><button data-t="cams"><i class="ic">📹</i><span>Камеры</span></button>
+<button data-t="recycle"><i class="ic">♻️</i><span>Переработчик</span></button><button data-t="items"><i class="ic">📦</i><span>Предметы</span></button><button data-t="wiring"><i class="ic">⚡</i><span>Электрика</span></button><button data-t="fitting"><i class="ic">👕</i><span>Примерочная</span></button>
+<button data-t="calc"><i class="ic">🧮</i><span>Калькуляторы</span></button><button data-t="wipe_mem"><i class="ic">📝</i><span>Память вайпа</span></button>
+<button type="button" id="nav_compact"><i class="ic">🖥️</i><span>Компактный вид</span></button>
+</nav>
+<main>
+<section id="breed" class="on">
+<h2>Помощник скрещивания</h2>
+<div class="card">
+<div class="genes-pad" id="pad"></div>
+<div id="draft" class="plant"></div>
+<div>Жмите кнопки или клавиши G Y H W X (раскладка любая). Шестой ген сразу сохраняет саженец. Backspace стирает.</div>
+</div>
+<div class="card"><b>Мои саженцы</b> <button class="go" id="wipe">Очистить</button><div id="plants"></div></div>
+<div class="card">
+<label>Цель<select id="target"><option>GGGYYY</option><option>GGGGYY</option><option>GGYYYY</option><option>GGYYHH</option></select></label>
+<button class="go" id="solve">Найти план</button>
+</div>
+<div class="card" id="plan">Добавьте саженцы и нажмите «Найти план».</div>
+</section>
+<section id="decay">
+<h2>Калькулятор гниения</h2>
+<div class="card">
+<label>Квадрат<input id="where" size="6" placeholder="K12"></label>
+<label>Материал<select id="mat"></select></label>
+<label>Текущее HP<input id="hp" type="number" min="1" size="6"></label>
+<label>Макс. HP<input id="max" type="number" min="1" size="6"></label>
+<label>Множитель гниения сервера<input id="scale" type="number" value="1" min="0.1" step="0.1"></label>
+<button class="go" id="add">Поставить таймер</button>
+</div>
+<div class="card" id="targets"></div>
+</section>
+<section id="conn"><h2>Подключение</h2>
+<div class="card"><b>Что понадобится</b>
+<ul class="steps">
+<li>Игра Rust и сервер, на котором работает Rust+ (на большинстве обычных серверов он включён).</li>
+<li>Google Chrome. Он нужен один раз, на шаге 1, чтобы войти в Steam.</li>
+<li>Steam-аккаунт, на котором куплен Rust.</li>
+</ul>
+<div class="dim">Всё остальное, включая Node.js и командную строку, приложение делает само.</div></div>
+<div class="card"><b>Шаг 1. Регистрация (один раз)</b>
+<ol class="steps"><li>Нажмите «Зарегистрироваться».</li><li>Откроется окно Chrome со страницей Rust Companion. Войдите через <b>тот же Steam-аккаунт</b>, с которого играете в Rust, и подтвердите вход.</li><li>Когда появится «Регистрация выполнена», окно можно закрыть — ожидание привязки включится само.</li></ol>
+<button class="go" id="p_reg">Зарегистрироваться</button> <b id="p_regstate"></b></div>
+<div class="card"><b>Шаг 2. Привязка к серверу (для каждого сервера заново)</b>
+<ol class="steps"><li>Зайдите на нужный сервер в игре Rust и дождитесь, пока загрузится персонаж.</li><li>Убедитесь, что в журнале ниже написано <b>«Подключено к FCM»</b> (если нет — нажмите «Ждать привязку»).</li><li>В самой игре нажмите <b>Esc</b>, откройте <b>Rust+</b> и нажмите <b>Pair with Server</b> (уведомление придёт прямо в Rusty, на телефоне ничего нажимать не нужно).</li><li>Данные сервера подставятся сами, и Rusty сразу подключится к серверу.</li></ol>
+<button class="go" id="p_listen">Ждать привязку</button> <button class="go" id="p_stop">Остановить</button>
+<pre id="p_log">Журнал пуст.</pre></div>
+<div class="card"><b>Шаг 3. Подключение</b>
+<div class="dim">IP, порт, playerId и playerToken заполняются и подключаются автоматически на шаге 2. При необходимости можно ввести их и нажать «Подключиться» вручную.</div>
+<label>IP сервера<input id="c_ip"></label><label>Порт Rust+<input id="c_port" size="7"></label>
+<label>playerId<input id="c_playerId"></label><label>playerToken<input id="c_playerToken" type="password"></label>
+<button class="go" id="c_go">Подключиться</button>
+<div id="c_state">Не подключено</div></div>
+<div class="card"><b>Шаг 4. Умные устройства (по желанию)</b>
+<ol class="steps"><li>Оставьте «Ждать привязку» включённой.</li><li>В игре подойдите к умному переключателю, сигнализации или хранилищу и зажмите <b>E</b>, затем выберите <b>Pair</b>.</li><li>В разделе «Умная электрика» поле «ID устройства» заполнится само. Впишите название и нажмите «Добавить».</li></ol></div>
+<div class="card"><b>Если не получается</b>
+<ul class="steps">
+<li><b>«Chrome не найден»:</b> установите Google Chrome и повторите шаг 1.</li>
+<li><b>В журнале пусто после Pair with Server:</b> проверьте, что в шаге 1 указан именно тот SteamID, с которого вы в игре; что в журнале есть «Подключено к FCM»; и что на сервере вообще работает Rust+ (привязка в телефоне на ПК-программу не передаётся — нажимать <b>Pair with Server</b> нужно в самой игре при включённом «Ждать привязку»).</li>
+<li><b>«Ошибка» при подключении:</b> на сервере выключен Rust+ или закрыт его порт (если прямое подключение не проходит, Rusty сам пробует прокси Facepunch).</li>
+<li><b>После вайпа или смены сервера</b> повторите шаг 2. Старые токены и ID устройств перестают работать.</li>
+<li>playerToken даёт доступ к вашему игроку. Никому его не показывайте.</li>
+</ul></div>
+</section>
+<section id="map"><h2>Карта</h2>
+<div class="card"><div id="m_info">Подключитесь к серверу.</div>
+<label><input type="checkbox" id="l_grid" checked> Сетка</label><label><input type="checkbox" id="l_mon" checked> Монументы</label><label><input type="checkbox" id="l_team" checked> Команда</label><label><input type="checkbox" id="l_mark" checked> Метки и события</label><label><input type="checkbox" id="l_dev" checked> Электрика</label>
+<canvas id="m_canvas" width="900" height="900" style="width:100%"></canvas></div></section>
+<section id="tracker"><h2>Трекер игроков</h2>
+<div class="card"><label>Ключ Steam Web API<input id="s_steamKey" type="password"></label><br>
+<label>SteamID64<input id="t_id"></label><label>Клан<input id="t_group" size="10"></label><button class="go" id="t_add">Добавить</button><div id="t_state"></div></div>
+<div id="t_list"></div></section>
+<section id="power"><h2>Умная электрика</h2>
+<div class="card"><label>ID устройства<input id="d_id"></label><label>Название (одним словом)<input id="d_name"></label><label>Группа<input id="d_group" size="10"></label><button class="go" id="d_add">Добавить</button>
+<div>Чтобы отметить устройство на карте, нажмите «На карту», затем кликните по карте.</div></div>
+<div id="d_list"></div></section>
+<section id="alarms"><h2>Тревоги и Telegram</h2>
+<div class="card"><label>Свой звук тревоги<input type="file" id="a_file" accept="audio/*"></label><button class="go" id="a_test">Проверить тревогу</button></div>
+<div class="card"><label>Токен бота от @BotFather<input id="s_tgToken" type="password"></label><button class="go" id="tg_link">Привязать</button><div id="tg_state"></div></div>
+<div class="card"><b>Где показывать уведомления</b><div>Кликните по «экрану» в нужном месте.</div>
+<div id="n_screen"><span id="n_dot"></span></div>
+<label>Стиль<select id="n_style"></select></label>
+<label>Размер <b id="n_scale_v"></b><input type="range" id="n_scale" min="70" max="180" step="5"></label>
+<label>Свой цвет<input type="color" id="n_color"></label><button class="go" id="n_reset">Сбросить цвет</button>
+<div id="n_prev" style="margin:10px 0"></div>
+<label><input type="checkbox" id="s_toastTeam"> Показывать и события команды и трекера</label>
+<button class="go" id="n_test">Показать пример</button></div>
+<div class="card"><b>Лента срабатываний</b><div id="a_feed"></div></div></section>
+<section id="chat"><h2>Чат и бот</h2>
+<div class="card"><label>Префикс<input id="s_prefix" size="3"></label><label>Язык бота<select id="s_lang"><option value="ru">Русский</option><option value="en">English</option></select></label><label><input type="checkbox" id="s_notify"> Сообщать о команде</label></div>
+<div class="card"><div id="ch_log" style="height:320px;overflow:auto"></div><input id="ch_text" maxlength="128" placeholder="Сообщение команде"> <button class="go" id="ch_send">Отправить</button></div></section>
+<section id="cams"><h2>Коды камер</h2><div id="cam_list"></div></section>
+<section id="recycle"><h2>Переработчик</h2>
+<div class="card machine">
+<img id="r_machine" src="img/recycler.png" alt="Переработчик">
+<div><label>Тип<select id="r_type"></select></label><br><button class="go" id="r_start">Запустить</button> <button class="go" id="r_clear">Очистить</button><div id="r_note"></div></div>
+</div>
+<div class="card">Вход<div class="slots" id="r_list"></div><div class="bar"><div id="r_bar"></div></div>Выход<div class="slots" id="r_total"></div></div>
+<div class="card"><label>Компоненты и предметы<input id="r_find" placeholder="поиск по-английски"></label><div class="slots" id="r_found"></div></div></section>
+<section id="items"><h2>Предметы</h2>
+<div class="card"><label>Поиск (по-английски)<input id="i_find"></label><label>Категория<select id="i_cat"></select></label><button class="go" id="i_update">Обновить базу</button><div id="i_state"></div></div>
+<div class="card" id="i_card">Выберите предмет.</div><div id="i_list"></div></section>
+<section id="wiring"><h2>Электрика</h2>
+<div id="w_home" class="tiles"></div>
+<div id="w_work" hidden>
+<div class="w_head"><button class="go" id="w_back">← Назад</button><b id="w_title"></b></div>
+<div id="w_field"><div id="w_world"></div></div>
+<div class="card w_menu"><span id="w_ask"></span><button class="go" id="w_minus">−</button><b id="w_count"></b><button class="go" id="w_plus">+</button><button class="go" id="w_reset">Вернуть вид</button>
+<span><img src="img/wiretool.png" width="28" height="28" alt=""> <i class="wire"></i> провод <img src="img/pipetool.png" width="28" height="28" alt=""> <i class="pipe"></i> труба <i class="hose"></i> шланг</span></div>
+<div>Перемещение: зажать колесо (или левую кнопку). Масштаб: крутить колесо. </div>
+<div class="card" id="w_notes"></div>
+</div></section>
+<section id="fitting"><h2>Примерочная</h2>
+<div class="card"><label>Валюта<select id="f_cur"><option>USD</option><option>EUR</option><option>UAH</option></select></label>
+<button class="go" id="f_load">Обновить цены</button> <button class="go" id="f_diag">Диагностика</button><div id="f_state">Данные: публичный API SCMM (rust.scmm.app)</div><pre id="f_raw" hidden></pre></div>
+<div class="card"><div class="fslots" id="f_slots"></div><b id="f_total"></b></div>
+<div class="card"><div id="f_tabs"></div><label>Поиск<input id="f_find"></label><label>Сортировка<select id="f_sort"><option value="n">По названию</option><option value="pd">Дороже</option><option value="pa">Дешевле</option></select></label>
+<div class="skins" id="f_grid"></div><button class="go" id="f_more" hidden>Показать ещё</button></div></section>
+<section id="calc"><h2>Быстрые калькуляторы</h2>
+<div class="tabs-bar" id="c_tabs"></div>
+<div id="c_raid_pane">
+<div class="card">
+<div id="cr_targets" class="calc-grid"></div>
+<div class="tabs-bar" id="cr_modes"></div>
+<button class="go" id="cr_reset">Сбросить цели</button>
+<div id="cr_picked" class="dim" style="margin-top:8px"></div>
+</div>
+<div class="card"><b>Чем сносить</b><div id="cr_weapons" class="stats-grid"></div><b>Итого ресурсов на крафт</b><div id="cr_res" class="stats-grid"></div><div id="cr_extra" class="dim"></div></div>
+</div>
+<div id="c_smelt_pane" hidden>
+<div class="card"><b>Переплавка руды</b><br>
+<label>Руда<select id="cs_ore"><option value="metal">Металлическая руда</option><option value="sulfur">Серная руда</option><option value="hqm">МВК руда</option></select></label>
+<label>Количество<input id="cs_qty" type="number" min="0" step="100" size="8"></label>
+<label>Печей (шт.)<input id="cs_count" type="number" min="1" max="50" size="4"></label>
+<div class="chips"><button class="go" type="button" data-add-ore="100">+100</button><button class="go" type="button" data-add-ore="500">+500</button><button class="go" type="button" data-add-ore="1000">+1000</button><button class="go" type="button" data-add-ore="0">Сброс</button></div>
+<b id="cs_yield"></b>
+<div id="cs_out" class="stats-grid"></div>
+</div>
+<div class="card"><b>Верстаки и изучение чертежей</b>
+<div id="cw_wbs" style="margin:8px 0"></div>
+<div class="dim">Быстрое добавление чертежа:</div>
+<div id="cw_presets" class="chips"></div>
+<label>Поиск по базе предметов<input id="cw_find" placeholder="например: rifle"></label> <button class="go" id="cw_clear">Очистить чертежи</button>
+<div id="cw_dbfound" class="chips"></div>
+<div id="cw_bplist"></div>
+<div id="cw_total" class="stats-grid"></div>
+</div>
+</div>
+<div id="c_elec_pane" hidden>
+<div class="card">
+<div class="calc-grid">
+<div class="calc-grp"><div class="calc-grp-title">Потребители</div><div id="ce_cons"></div></div>
+<div class="calc-grp"><div class="calc-grp-title">Генерация</div><div id="ce_src"></div></div>
+</div>
+<label>Тип батареи<select id="ce_bat"><option value="small">Малая (15 rW · 400 rWm)</option><option value="medium">Средняя (50 rW · 9 000 rWm)</option><option value="large">Большая (100 rW · 24 000 rWm)</option></select></label>
+<button class="go" id="ce_reset">Сбросить</button>
+<div id="ce_out" class="stats-grid"></div>
+<div id="ce_note" class="dim"></div>
+</div>
+</div>
+</section>
+<section id="wipe_mem"><h2>Память вайпа</h2>
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+<button class="go" id="w_compact_btn">Компактный режим</button>
+<button class="go danger" id="w_reset_wipe">Новый вайп (Reset Wipe)</button>
+</div>
+<div class="card"><b>Заметки по вайпу и метки</b><br>
+<label>Квадрат<input id="wn_grid" size="5" maxlength="6" placeholder="G14" style="text-transform:uppercase"></label>
+<label>Тег<select id="wn_tag"></select></label>
+<label>Заметка<input id="wn_text" size="26" placeholder="2 МВК двери, оффлайн"></label>
+<button class="go" id="wn_add">Добавить</button>
+<div id="wn_filter" class="chips"></div>
+<div id="wn_list"></div>
+</div>
+<div class="card"><b>Коды от замков</b><br>
+<label>Название<input id="wc_label" size="14" placeholder="Главный вход"></label>
+<label>Код<input id="wc_code" size="6" maxlength="8" placeholder="1234"></label>
+<button class="go" id="wc_add">Добавить</button> <button class="go" id="wc_toggle">Скрыть коды (стрим)</button>
+<div id="wc_list"></div>
+</div>
+<div class="card"><b>Изученные чертежи</b> <span id="wb_count" class="dim"></span>
+<div id="wb_list" class="chips"></div>
+<label>Свой чертёж<input id="wb_new" size="18" placeholder="Название"></label> <button class="go" id="wb_add">Добавить</button>
+</div>
+<div class="card"><b>Чек-лист перед вылазкой / рейдом</b> <b id="wk_progress"></b>
+<div id="wk_tabs" class="chips"></div>
+<div id="wk_list"></div>
+<label>Свой пункт<input id="wk_new" size="24" placeholder="Что проверить"></label> <button class="go" id="wk_add">Добавить</button> <button class="go" id="wk_reset">Сбросить галочки</button>
+</div>
+</section>
+<section id="compact_view" hidden>
+<div class="compact-head"><b>RUSTY · КОМПАКТНЫЙ РЕЖИМ</b><button class="go" id="cmp_exit">Обычный вид</button></div>
+<div class="compact-grid">
+<div class="card"><b>Таймеры гниения</b><div id="cmp_timers"></div></div>
+<div class="card"><b>Быстрый рейд</b><div id="cmp_raid"></div></div>
+<div class="card"><b>Заметки и коды</b><div id="cmp_notes"></div></div>
+<div class="card"><b>Чек-лист</b><div id="cmp_chk"></div></div>
+</div>
+</section>
+</main>
+<script id="logic">
+const weight = g => (g === 'W' || g === 'X') ? 5 : 3;
+function cross(center, neighbors){
+  let out = '';
+  for (let i = 0; i < 6; i++){
+    const sum = {};
+    for (const n of neighbors) sum[n[i]] = (sum[n[i]] || 0) + weight(n[i]);
+    const best = Math.max(...Object.values(sum));
+    if (best <= weight(center[i])) { out += center[i]; continue; }
+    const win = Object.keys(sum).filter(k => sum[k] === best);
+    if (win.length > 1) return null; // случайный исход, такой план не берём
+    out += win[0];
+  }
+  return out;
+}
+const key = s => [...s].sort().join('');
+const score = s => [...s].reduce((a, g) => a + ('GY'.includes(g) ? 2 : g === 'H' ? 1 : -1), 0);
+function solve(start, target, generations = 3){
+  const known = new Map(start.map(s => [s, null]));
+  const goal = key(target);
+  const unwind = (s, steps = [], seen = new Set()) => {
+    const r = known.get(s);
+    if (!r || seen.has(s)) return steps;
+    seen.add(s);
+    [r.center, ...r.neighbors].forEach(p => unwind(p, steps, seen));
+    steps.push({...r, result: s});
+    return steps;
+  };
+  const found = () => [...known.keys()].find(s => key(s) === goal);
+  for (let gen = 0; gen < generations && !found(); gen++){
+    const pool = [...known.keys()].sort((a, b) => score(b) - score(a)).slice(0, 24);
+    const fresh = new Map();
+    const walk = (from, picked) => {
+      if (picked.length >= 2) for (const center of pool){
+        const res = cross(center, picked);
+        if (res && !known.has(res) && !fresh.has(res)) fresh.set(res, {center, neighbors: [...picked]});
+      }
+      if (picked.length < 4) for (let i = from; i < pool.length; i++) walk(i, [...picked, pool[i]]);
+    };
+    walk(0, []);
+    fresh.forEach((v, k) => known.set(k, v));
+  }
+  const match = s => { const rest = [...goal]; return [...s].filter(g => { const i = rest.indexOf(g); return i >= 0 && rest.splice(i, 1); }).length; };
+  const rank = s => match(s) * 100 + score(s);
+  const hit = found() || [...known.keys()].sort((a, b) => rank(b) - rank(a))[0];
+  return hit ? {result: hit, exact: key(hit) === goal, steps: unwind(hit)} : null;
+}
+const decaySeconds = (hp, max, hours, scale) => Math.min(hp / max, 1) * hours * 3600 / scale;
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+document.querySelectorAll('nav button[data-t]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button, section').forEach(e => e.classList.remove('on'));
+  b.classList.add('on'); $(b.dataset.t).classList.add('on');
+});
+const GENES = 'GYHWX';
+const paint = s => `<span class="plant">${[...s].map(g => `<em class="${'WX'.includes(g) ? 'bad' : 'good'}">${g}</em>`).join('')}</span>`;
+let plants = load('plants', null) ?? String(load('list', '')).split('\n').map(s => s.toUpperCase().replace(/[^GYHWX]/g, '')).filter(s => s.length === 6);
+let draft = '';
+function drawPlants() {
+  save('plants', plants);
+  $('draft').innerHTML = paint(draft) + '<em></em>'.repeat(6 - draft.length);
+  $('plants').innerHTML = plants.length ? plants.map((s, i) => `<div class="row">${paint(s)}<button class="go" data-i="${i}">×</button></div>`).join('') : 'Пока пусто.';
+}
+function gene(g) {
+  draft = g ? draft + g : draft.slice(0, -1);
+  if (draft.length === 6) { if (!plants.includes(draft)) plants.push(draft); draft = ''; }
+  drawPlants();
+}
+for (const g of GENES) {
+  const b = Object.assign(document.createElement('button'), { className: 'gene ' + ('WX'.includes(g) ? 'bad' : 'good'), textContent: g, onclick: () => gene(g) });
+  $('pad').append(b);
+}
+const back = Object.assign(document.createElement('button'), { className: 'gene', textContent: '⌫', onclick: () => gene('') });
+$('pad').append(back);
+document.addEventListener('keydown', e => {
+  if (!$('breed').classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const g = e.code.replace('Key', '');
+  if (g.length === 1 && GENES.includes(g)) gene(g);
+  else if (e.code === 'Backspace') gene('');
+});
+$('plants').onclick = e => { if (e.target.dataset.i !== undefined) { plants.splice(+e.target.dataset.i, 1); drawPlants(); } };
+$('wipe').onclick = () => { plants = []; draft = ''; drawPlants(); };
+$('solve').onclick = () => {
+  if (plants.length < 2) { $('plan').textContent = 'Нужно минимум 2 разных саженца.'; return; }
+  const target = $('target').value, r = solve(plants, target);
+  const head = r.exact ? '' : `<div>Точно ${target} из этих саженцев за 3 поколения не вывести. Лучшее достижимое: ${paint(r.result)}</div>`;
+  const group = list => [...new Set(list)].map(s => paint(s) + (list.filter(x => x === s).length > 1 ? ` ×${list.filter(x => x === s).length}` : '')).join(' ');
+  $('plan').innerHTML = head + (r.steps.length
+    ? r.steps.map((s, i) => `<div class="step"><b>Шаг ${i + 1}</b><div>В центр: ${paint(s.center)}</div><div>Вокруг: ${group(s.neighbors)}</div><div>Получится: ${paint(s.result)}</div></div>`).join('')
+    : (r.exact ? 'Такой саженец уже есть: ' + paint(r.result) : '<div>Скрещивать нечего: добавьте другие саженцы.</div>'));
+};
+drawPlants();
+const MATS = [['Солома',1,10],['Дерево',3,250],['Камень',5,500],['Металл',8,1000],['МВК',12,2000]];
+$('mat').innerHTML = MATS.map((m, i) => `<option value="${i}">${m[0]}</option>`).join('');
+$('mat').onchange = () => $('max').value = $('hp').value = MATS[$('mat').value][2];
+$('mat').value = 2; $('mat').onchange();
+let targets = load('targets', []);
+function beep(){
+  const a = new AudioContext(), o = a.createOscillator();
+  o.connect(a.destination); o.start(); o.stop(a.currentTime + .6);
+}
+function draw(){
+  const box = $('targets'); box.textContent = targets.length ? '' : 'Целей пока нет.';
+  targets.forEach((t, i) => {
+    const left = Math.max(0, Math.round((t.end - Date.now()) / 1000));
+    if (!left && !t.rang) { t.rang = true; save('targets', targets); window.onRot ? window.onRot(t) : beep(); }
+    const row = document.createElement('div'); row.className = 'row' + (left ? '' : ' done');
+    const text = document.createElement('span');
+    text.textContent = `${t.name}: ` + (left ? `${Math.floor(left/3600)} ч ${Math.floor(left%3600/60)} мин ${left%60} с` : 'сгнило');
+    const del = document.createElement('button'); del.className = 'go'; del.textContent = 'Убрать';
+    del.onclick = () => { targets.splice(i, 1); save('targets', targets); draw(); };
+    row.append(text, del); box.append(row);
+  });
+}
+$('add').onclick = () => {
+  const hp = +$('hp').value, max = +$('max').value, scale = +$('scale').value, m = MATS[$('mat').value];
+  if (!(hp > 0 && max > 0 && scale > 0)) return;
+  targets.push({name: `${$('where').value || 'Цель'} (${m[0]})`, end: Date.now() + decaySeconds(hp, max, m[1], scale) * 1000});
+  save('targets', targets); draw();
+};
+window.clearDecayTargets = () => { targets = []; save('targets', targets); draw(); };
+setInterval(draw, 1000); draw();
+</script>
+<script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const chars = '01<>/\\#$%&=+*';
+  const scramble = el => {
+    const text = el.dataset.text ??= el.textContent;
+    clearInterval(el.timer);
+    let n = 0;
+    el.timer = setInterval(() => {
+      n += Math.max(1, text.length / 12);
+      el.textContent = [...text].map((c, i) => i < n || c === ' ' ? c : chars[Math.random() * chars.length | 0]).join('');
+      if (n >= text.length) clearInterval(el.timer);
+    }, 30);
+  };
+  const lag = () => {
+    document.body.classList.add('lag');
+    setTimeout(() => document.body.classList.remove('lag'), 170);
+  };
+  const open = () => { lag(); scramble(document.querySelector('section.on h2')); };
+  document.querySelectorAll('h2').forEach(h => h.dataset.text = h.textContent);
+  document.querySelectorAll('nav button[data-t]').forEach(b => b.addEventListener('click', open));
+  document.getElementById('solve').addEventListener('click', () => { lag(); document.querySelectorAll('#plan .g').forEach(scramble); });
+  document.getElementById('add').addEventListener('click', lag);
+  const idle = () => setTimeout(() => { lag(); idle(); }, 3000 + Math.random() * 5000);
+  open(); idle();
+})();
+</script>
+<script src="app.js"></script>
+<script src="items.js"></script>
+<script src="wiring.js"></script>
+<script src="fitting.js"></script>
+<script src="calculators.js"></script>
+<script src="wipe.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

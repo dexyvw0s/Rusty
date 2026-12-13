@@ -1,0 +1,41 @@
+{
+  "name": "rusty",
+  "version": "1.2.0",
+  "description": "Rusty - companion app for Rust",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "@liamcottle/rustplus.js": "latest"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  },
+  "build": {
+    "appId": "local.rusty",
+    "productName": "Rusty",
+    "files": [
+      "*.js",
+      "*.html",
+      "img/*"
+    ],
+    "portable": {
+      "artifactName": "Rusty.exe"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "compression": "normal"
+  }
+}
