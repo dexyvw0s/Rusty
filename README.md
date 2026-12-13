@@ -2,6 +2,193 @@
 
 # 🦀 Rusty
 
+**A companion app for Rust on Windows: server map, electricity, recycler, skins and much more. All in one window.**
+
+[⬇️ Download](../../releases/latest) · [📖 How to use](#-how-to-use) · [❓ FAQ](#-faq) · [🛠 Build](#-build-from-source)
+
+🇷🇺 [Русская версия](README.md)
+
+<!-- Put a screenshot into the docs folder and uncomment the line:
+<img src="docs/screenshot.png" width="820" alt="Rusty">
+-->
+
+Languages: English · Русский · 中文 · Deutsch · Українська
+
+</div>
+
+---
+
+## ✨ What Rusty can do
+
+| Section | What's inside |
+|---|---|
+| 🗺️ **Map** | Your server's map from RustMaps: monuments, grid, loot search (green, blue and red keycards, diesel, recycler), no-build radius, video tutorials for monuments |
+| ⚡ **Electricity** | Ready-made schemes and ϟ calculation for turrets, auto-sort, door openers and farm, plus a video tutorial for each |
+| ♻️ **Recycler** | Recycling simulator: see what you get from your items |
+| ⏳ **Decay** | Base decay calculator and timer |
+| 👕 **Fitting room** | Skins from the Steam Market, prices in USD, EUR, UAH, CNY and RUB, total cost of the outfit |
+| 📦 **Items** | Item database: crafting, research, recycling |
+| 🌱 **Crossbreeding** | Helper for crossbreeding seedlings (genes G Y H W X) |
+| ⚙️ **Settings** | Dark and light theme, custom colour, custom background (photo, GIF, video), fonts, notification look and sound, and **presets** of your look that you can share with friends |
+
+> 🚧 The "Tracking" section (who joined and left a server) is still in development.
+> 🚧 Connecting to the game through Rust+ is temporarily hidden.
+
+---
+
+## 📥 Installation
+
+1. Open the **[Releases](../../releases/latest)** page and download **`Rusty.exe`**.
+2. Put it in any folder and run it with a double click. **Nothing needs to be installed.**
+3. If Windows says *"Windows protected your PC"*, that is normal: the file has no paid digital signature.
+   Click **"More info" → "Run anyway"**.
+4. On the first launch, choose your language on the intro screen.
+
+Settings, background, presets and keys are stored on your computer. If you move `Rusty.exe`, they are kept.
+
+---
+
+## 📖 How to use
+
+### 🗺️ Step 1. Get a free RustMaps key
+
+The map comes from RustMaps, so you need your own free key.
+
+1. In Rusty open **Map → "RustMaps API key" → "Get a key"** (the website opens).
+2. Sign in to RustMaps, open the developer panel (Dashboard) and create an **API key**.
+3. Copy the key, paste it into the **"Key"** field in Rusty and press **"Save"**. You only do this once.
+
+> 🔒 The key is stored only on your computer and is sent only to `api.rustmaps.com`. **Never show it to anyone.** If it ends up in a screenshot, create a new one.
+
+### 🧭 Step 2. Add a server
+
+1. In the **Map** section press **"Open RustMaps"**, the website opens.
+2. On it press **Server Search** and enter the name of the server you need.
+3. Copy the link to the map page and paste it into the **"RustMaps link"** field in Rusty, then press **"Add"**.
+4. 🎉 Done, the map is there. Recent maps are kept as buttons under the field.
+
+There is also an **"Open Rust BattleMetrics"** button, handy for checking online players and server info.
+
+### 🎛️ Step 3. Working with the map
+
+- **Mouse wheel**: zoom. **Hold and drag**: move the map.
+- On the right, the **"Map tools"** block:
+  - **Map view**: grid, labels, marker alignment.
+  - **Display Monuments**: which monument groups to show (Large, Small, Tiny, Caves, Rocks…).
+  - **Loot**: pick a monument or the keycard you need, matches are highlighted. The **"Tutorial"** button plays a video.
+  - **Base**: monument radius, where you cannot build.
+- Doesn't match the game? Press **F1** in game and enter `server.seed` and `server.worldsize`, then compare using the "Open this map on RustMaps" button.
+
+> ℹ️ RustMaps does not provide heatmaps through its API, you can open them on the website with the button in the section.
+
+### ⚡ Electricity
+
+Choose what you are building (**Auto-sort, Turrets, Door openers, Farm**), enter the amount and press **"Diagram"** to get the wiring scheme and how much power you need. The **"Tutorial"** button expands the video right inside the app.
+
+### 👕 Fitting room
+
+1. Choose a currency and press **"Update prices"** (the first load takes a while).
+2. Open a tab (Head, Top, Bottom…), press **"Wear"**: the total price of the outfit is shown at the bottom.
+
+### ⚙️ Settings and presets
+
+- **Theme**: language, dark or light mode, accent colour (including **any custom colour**), effects on or off.
+- **Notifications**: place on screen, style, size and colour. **Alarm sound**: your own sound and a list of sounds you can listen to and pick from.
+- **Custom background**: photo, GIF or video up to 300 MB, dimming and blur.
+- **Font**: choose from Windows fonts. *Custom font* is coming later.
+- **Presets**: save your look with **"Save preset"** and send it to a friend as a **file** (`.rustypreset`, includes background and sound) or a short **code** `rusty-preset:1:…` (no background or sound). Your friend loads the file or pastes the code and presses **"Apply"**. The language does not change when you switch presets.
+
+---
+
+## ❓ FAQ
+
+<details>
+<summary><b>Windows or my antivirus complains about Rusty.exe</b></summary>
+
+The file is not signed with a paid certificate, so Windows is cautious. Click "More info" → "Run anyway". The source code is open, so you can also build the app yourself (see below).
+</details>
+
+<details>
+<summary><b>The map doesn't load or says 404</b></summary>
+
+By seed and size, RustMaps only finds standard maps. For servers with a custom map, add the server **by the link** from its RustMaps page (Server Search). If it says 401, check your key.
+</details>
+
+<details>
+<summary><b>The map in the app doesn't match the game</b></summary>
+
+Check `server.seed` and `server.worldsize` in game (F1). If the server changed its map after a wipe, find it again through Server Search on RustMaps.
+</details>
+
+<details>
+<summary><b>The video tutorial doesn't play</b></summary>
+
+Press "Not playing? Open in browser": the video opens on YouTube.
+</details>
+
+<details>
+<summary><b>A video background slows the app down</b></summary>
+
+Choose a photo instead or turn effects off in **Settings → Theme**.
+</details>
+
+<details>
+<summary><b>Some text is still in Russian</b></summary>
+
+The main interface is translated. Dynamic labels, long instructions and item names may stay in Russian. If you find something untranslated, open an [Issue](../../issues).
+</details>
+
+---
+
+## 🛠 Build from source
+
+You need [Node.js LTS](https://nodejs.org).
+
+```bash
+git clone https://github.com/dexyvw0s/Rusty.git
+cd Rusty
+npm install
+npm start          # run without building
+npm run build      # build portable exe, result: dist/Rusty.exe
+```
+
+On Windows you can simply run **`start.bat`** (run) or **`build-exe.bat`** (build).
+
+---
+
+## 🔐 Security and privacy
+
+- Keys (RustMaps, Steam Web API) and the background are stored only on your computer.
+- Never show anyone your `playerToken`, keys or bot tokens, and replace them with `xxx` before posting logs.
+
+## 📚 Data sources
+
+[RustMaps](https://rustmaps.com) · [BattleMetrics](https://www.battlemetrics.com) · [SCMM](https://rust.scmm.app) · [Steam Market](https://steamcommunity.com/market/) · [Rust Wiki](https://wiki.facepunch.com/rust)
+
+## ⚖️ Disclaimer
+
+Rusty is an unofficial project. It is not affiliated with Facepunch Studios, RustMaps, BattleMetrics or Valve. Rust is a trademark of Facepunch Studios.
+
+---
+
+<div align="center">
+
+**Made by [dexyvw](https://github.com/dexyvw0s)** · Have a great game and good wipes 🦀
+
+💬 [Join our Discord](https://discord.gg/rMyxuG9Cj)
+
+</div>
+
+
+
+
+
+
+
+<div align="center">
+
+# 🦀 Rusty
+
 **Помощник для игры Rust на Windows: карта сервера, электрика, переработчик, скины и многое другое. Всё в одном окне.**
 
 [⬇️ Скачать](../../releases/latest) · [📖 Инструкция](#-как-пользоваться) · [❓ Вопросы и ответы](#-вопросы-и-ответы) · [🛠 Сборка](#-сборка-из-исходников)
@@ -171,7 +358,7 @@ Rusty. Неофициальный проект. Не связан с Facepunch S
 
 <div align="center">
 
-**Made by [dexyvw](https://github.com/dexyvw0s)** · Приятной игры и хорошего вайпа 🦀
+**Made by [dexyvw](https://github.com/dexyvw0s)** · Приятной игры и хороших вайпов 🦀
 
 </div>
 
