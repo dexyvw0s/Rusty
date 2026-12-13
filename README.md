@@ -17,4 +17,4 @@
 Запуск без сборки: start.bat.
 
 ## Безопасность
-Никому не показывайте playerToken, ключ Steam Web API и токен Telegram-бота.
+Никому не показывайте playerToken, ключ Steam Web API.
